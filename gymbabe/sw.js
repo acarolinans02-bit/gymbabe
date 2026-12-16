@@ -4,7 +4,7 @@
    o que dispara a atualização: ao publicar uma versão nova, o navegador baixa
    tudo de novo e descarta o cache antigo na próxima abertura. */
 
-const VERSION = 'gymbabe-v3';
+const VERSION = 'gymbabe-v4';
 const ASSETS = [
   "./",
   "index.html",
@@ -77,8 +77,10 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(VERSION)
-      // Um arquivo faltando no servidor não pode impedir a instalação do resto.
-      .then((cache) => Promise.all(ASSETS.map((url) => cache.add(url).catch(() => {}))))
+      // O app em si é obrigatório: se a internet cair no meio da atualização, a instalação
+      // falha e a versão antiga continua valendo. Uma ilustração faltando não impede o resto.
+      .then((cache) => cache.addAll(ASSETS.slice(0, 2))
+        .then(() => Promise.all(ASSETS.slice(2).map((url) => cache.add(url).catch(() => {})))))
       .then(() => self.skipWaiting())
   );
 });
@@ -98,7 +100,8 @@ self.addEventListener('fetch', (event) => {
       if (hit) {
         // Revalida em segundo plano: a próxima abertura já pega o arquivo novo.
         fetch(event.request)
-          .then((fresh) => caches.open(VERSION).then((c) => c.put(event.request, fresh)))
+          // só troca o arquivo guardado se a resposta veio inteira (nunca por uma página de erro)
+          .then((fresh) => { if (fresh && fresh.ok) return caches.open(VERSION).then((c) => c.put(event.request, fresh)); })
           .catch(() => {});
         return hit;
       }
