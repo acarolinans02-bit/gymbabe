@@ -4,7 +4,7 @@
    o que dispara a atualização: ao publicar uma versão nova, o navegador baixa
    tudo de novo e descarta o cache antigo na próxima abertura. */
 
-const VERSION = 'gymbabe-v8';
+const VERSION = 'gymbabe-v9';
 const ASSETS = [
   "./",
   "index.html",
@@ -71,8 +71,96 @@ const ASSETS = [
   "svg/wg-seated-row-2.svg",
   "svg/wg-barbell-row-1.svg",
   "svg/wg-barbell-row-2.svg",
-  "svg/wg-plank-1.svg"
+  "svg/wg-plank-1.svg",
+  "svg/wg-arnold-press-1.svg",
+  "svg/wg-arnold-press-2.svg",
+  "svg/wg-assisted-pull-up-1.svg",
+  "svg/wg-assisted-pull-up-2.svg",
+  "svg/wg-banded-clamshell-1.svg",
+  "svg/wg-banded-clamshell-2.svg",
+  "svg/wg-banded-lateral-walk-1.svg",
+  "svg/wg-banded-lateral-walk-2.svg",
+  "svg/wg-bench-dip-1.svg",
+  "svg/wg-bench-dip-2.svg",
+  "svg/wg-bench-press-1.svg",
+  "svg/wg-bench-press-2.svg",
+  "svg/wg-bulgarian-split-squat-1.svg",
+  "svg/wg-bulgarian-split-squat-2.svg",
+  "svg/wg-cable-lateral-raise-1.svg",
+  "svg/wg-cable-lateral-raise-2.svg",
+  "svg/wg-cable-standing-hip-adduction-1.svg",
+  "svg/wg-cable-standing-hip-adduction-2.svg",
+  "svg/wg-concentration-curl-1.svg",
+  "svg/wg-concentration-curl-2.svg",
+  "svg/wg-crunch-1.svg",
+  "svg/wg-crunch-2.svg",
+  "svg/wg-dead-bug-1.svg",
+  "svg/wg-dead-bug-2.svg",
+  "svg/wg-donkey-kick-1.svg",
+  "svg/wg-donkey-kick-2.svg",
+  "svg/wg-dumbbell-bench-press-1.svg",
+  "svg/wg-dumbbell-bench-press-2.svg",
+  "svg/wg-dumbbell-bent-over-row-1.svg",
+  "svg/wg-dumbbell-bent-over-row-2.svg",
+  "svg/wg-dumbbell-fly-1.svg",
+  "svg/wg-dumbbell-fly-2.svg",
+  "svg/wg-dumbbell-glute-bridge-1.svg",
+  "svg/wg-dumbbell-glute-bridge-2.svg",
+  "svg/wg-dumbbell-hip-thrust-1.svg",
+  "svg/wg-dumbbell-hip-thrust-2.svg",
+  "svg/wg-dumbbell-lateral-lunge-1.svg",
+  "svg/wg-dumbbell-lateral-lunge-2.svg",
+  "svg/wg-dumbbell-overhead-tricep-extension-1.svg",
+  "svg/wg-dumbbell-overhead-tricep-extension-2.svg",
+  "svg/wg-dumbbell-romanian-deadlift-1.svg",
+  "svg/wg-dumbbell-romanian-deadlift-2.svg",
+  "svg/wg-dumbbell-skull-crusher-1.svg",
+  "svg/wg-dumbbell-skull-crusher-2.svg",
+  "svg/wg-goblet-squat-1.svg",
+  "svg/wg-goblet-squat-2.svg",
+  "svg/wg-hammer-curl-1.svg",
+  "svg/wg-hammer-curl-2.svg",
+  "svg/wg-heel-elevated-goblet-squat-1.svg",
+  "svg/wg-heel-elevated-goblet-squat-2.svg",
+  "svg/wg-incline-dumbbell-curl-1.svg",
+  "svg/wg-incline-dumbbell-curl-2.svg",
+  "svg/wg-incline-dumbbell-press-1.svg",
+  "svg/wg-incline-dumbbell-press-2.svg",
+  "svg/wg-knee-push-up-1.svg",
+  "svg/wg-knee-push-up-2.svg",
+  "svg/wg-machine-lateral-raise-1.svg",
+  "svg/wg-machine-lateral-raise-2.svg",
+  "svg/wg-machine-shoulder-press-1.svg",
+  "svg/wg-machine-shoulder-press-2.svg",
+  "svg/wg-push-up-1.svg",
+  "svg/wg-push-up-2.svg",
+  "svg/wg-reverse-lunge-1.svg",
+  "svg/wg-reverse-lunge-2.svg",
+  "svg/wg-side-lying-hip-abduction-1.svg",
+  "svg/wg-side-lying-hip-abduction-2.svg",
+  "svg/wg-side-plank-1.svg",
+  "svg/wg-single-leg-calf-raise-1.svg",
+  "svg/wg-single-leg-calf-raise-2.svg",
+  "svg/wg-single-leg-romanian-deadlift-1.svg",
+  "svg/wg-single-leg-romanian-deadlift-2.svg",
+  "svg/wg-split-squat-1.svg",
+  "svg/wg-split-squat-2.svg",
+  "svg/wg-standing-dumbbell-press-1.svg",
+  "svg/wg-standing-dumbbell-press-2.svg",
+  "svg/wg-step-up-1.svg",
+  "svg/wg-step-up-2.svg",
+  "svg/wg-straight-arm-pulldown-1.svg",
+  "svg/wg-straight-arm-pulldown-2.svg",
+  "svg/wg-tricep-kickback-1.svg",
+  "svg/wg-tricep-kickback-2.svg",
+  "svg/wg-wall-sit-1.svg"
 ];
+
+// Ilustração que já está no aparelho é reaproveitada: a atualização baixa só o que é novo.
+// Por isso, se um desenho mudar, ele precisa de outro nome de arquivo.
+const keep = (cache, url) => (url.startsWith('svg/') ? caches.match(url) : Promise.resolve(null))
+  .then((old) => (old && old.ok ? cache.put(url, old) : cache.add(url)))
+  .catch(() => {});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -82,7 +170,7 @@ self.addEventListener('install', (event) => {
       // cache 'reload': busca direto no servidor. Sem isso o navegador entrega a cópia dele
       // (até 10 min no GitHub Pages) e a versão nova nasce com o arquivo antigo dentro.
       .then((cache) => cache.addAll(ASSETS.slice(0, 2).map((url) => new Request(url, { cache: 'reload' })))
-        .then(() => Promise.all(ASSETS.slice(2).map((url) => cache.add(url).catch(() => {})))))
+        .then(() => Promise.all(ASSETS.slice(2).map((url) => keep(cache, url)))))
       .then(() => self.skipWaiting())
   );
 });
@@ -107,7 +195,11 @@ self.addEventListener('fetch', (event) => {
           .catch(() => {});
         return hit;
       }
-      return fetch(event.request).catch(() => caches.match('index.html'));
+      // não estava guardado (download interrompido, por exemplo): busca e guarda para a próxima
+      return fetch(event.request).then((res) => {
+        if (res && res.ok && event.request.url.startsWith(self.registration.scope)) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(event.request, copy)).catch(() => {}); }
+        return res;
+      }).catch(() => (event.request.mode === 'navigate' ? caches.match('index.html') : Response.error()));
     })
   );
 });
